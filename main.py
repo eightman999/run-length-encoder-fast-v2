@@ -1,14 +1,19 @@
-# Run-length encode each input file: one compiled regex finds every
-# maximal run of a repeated letter, each run becomes the letter plus
-# its length formatted as bytes, and the pieces are joined once; a
-# run of length one is still written with an explicit count of 1.
-import os, re, glob
+import glob
+import os
+import re
 
-I = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
-O = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-os.makedirs(O, exist_ok=True)
-FIND = re.finditer
-for f in glob.glob(I + "/*.in"):
-    d = open(f, "rb").read().rstrip(b"\n")
-    parts = [m.group(1) + b"%d" % (m.end() - m.start()) for m in FIND(rb"(.)\1*", d)]
-    open(O + "/" + os.path.basename(f)[:-3] + ".out", "wb").write(b"".join(parts) + b"\n")
+IN_DIR = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
+OUT_DIR = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+
+os.makedirs(OUT_DIR, exist_ok=True)
+
+RUN = re.compile(rb"(.)\1*")
+
+for path in glob.glob(IN_DIR + "/*.in"):
+    data = open(path, "rb").read().rstrip(b"\n")
+    encoded = b"".join(
+        match.group(1) + b"%d" % (match.end() - match.start())
+        for match in RUN.finditer(data)
+    )
+    out_name = os.path.basename(path)[:-3] + ".out"
+    open(OUT_DIR + "/" + out_name, "wb").write(encoded + b"\n")
