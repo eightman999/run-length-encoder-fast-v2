@@ -1,6 +1,7 @@
 # Run-length encode each input file: one compiled regex finds every
 # maximal run of a repeated letter, each run becomes the letter plus
-# its length formatted as bytes, and the pieces are joined once.
+# its length formatted as bytes, and the pieces are joined once; a
+# run of length one is still written with an explicit count of 1.
 import os, re, glob
 
 I = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
