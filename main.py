@@ -2,18 +2,27 @@ import glob
 import os
 import re
 
-IN_DIR = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
-OUT_DIR = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+INPUT_DIR = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
+OUTPUT_DIR = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
 
-os.makedirs(OUT_DIR, exist_ok=True)
+RUNS = re.compile(rb"(.)\1*")
 
-RUN = re.compile(rb"(.)\1*")
 
-for path in glob.glob(IN_DIR + "/*.in"):
-    data = open(path, "rb").read().rstrip(b"\n")
-    encoded = b"".join(
-        match.group(1) + b"%d" % (match.end() - match.start())
-        for match in RUN.finditer(data)
+def run_length_encode(data):
+    return b"".join(
+        m.group(1) + b"%d" % len(m.group(0)) for m in RUNS.finditer(data)
     )
-    out_name = os.path.basename(path)[:-3] + ".out"
-    open(OUT_DIR + "/" + out_name, "wb").write(encoded + b"\n")
+
+
+def main():
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    for path in glob.glob(INPUT_DIR + "/*.in"):
+        with open(path, "rb") as f:
+            data = f.read().rstrip(b"\n")
+        out_name = os.path.basename(path)[:-3] + ".out"
+        with open(OUTPUT_DIR + "/" + out_name, "wb") as f:
+            f.write(run_length_encode(data) + b"\n")
+
+
+if __name__ == "__main__":
+    main()
